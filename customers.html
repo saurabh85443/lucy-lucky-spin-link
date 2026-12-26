@@ -36,7 +36,7 @@ function renderList(){
  $("list").innerHTML=customers.filter(c=>JSON.stringify(c).toLowerCase().includes(q)).map((c,i)=>
  '<button class="cust" onclick="show('+customers.indexOf(c)+')">'+avatar(c,"")+'<div><b>'+c.name+'</b><span>'+c.page+' • '+c.games.map(g=>g.game).join(", ")+'</span></div></button>').join("")||'<p class="note">No customer found.</p>';
 }
-function show(i){const c=customers[i];$("list").innerHTML="";
+function show(i){history.pushState({view:"detail"},"");const c=customers[i];$("list").innerHTML="";
  $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button>'+avatar(c,"big")+
  '<h1>'+c.name+'</h1><p class="sub">'+c.page+'</p>'+
  '<button class="fb" onclick="editForm('+i+')">Edit Customer</button>'+'<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg">💬 Message on Messenger</button></a>'+
@@ -47,7 +47,7 @@ function show(i){const c=customers[i];$("list").innerHTML="";
 }
 
 function saveLocal(){localStorage.setItem("lucyCustomers",JSON.stringify(customers))}
-function editForm(i){
+function editForm(i){history.pushState({view:"edit"},"");
  const c=i>=0?customers[i]:{name:"",page:"Lucy Lynn Official",photo:"",messenger:"",facebook:"",note:"",games:[{game:"",username:""}]};
  $("list").innerHTML="";
  $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button><div class="card"><h3>'+(i>=0?"Edit Customer":"Add Customer")+'</h3>'+
@@ -76,5 +76,5 @@ async function openList(){
  const d=await r.json();sessionStorage.setItem("lucyPw",$("pw").value);customers=d.customers;try{const local=JSON.parse(localStorage.getItem("lucyCustomers")||"null");if(local&&local.length)customers=local;}catch(e){}$("lock").style.display="none";$("main").style.display="block";renderList();
 }
 $("openBtn").onclick=openList;$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")openList()});
-$("search").addEventListener("input",renderList);const savedPw=sessionStorage.getItem("lucyPw");if(savedPw){$("pw").value=savedPw;openList();}
+$("search").addEventListener("input",renderList);window.addEventListener("popstate",()=>{if(customers.length)renderList();});const savedPw=sessionStorage.getItem("lucyPw");if(savedPw){$("pw").value=savedPw;openList();}
 </script></body></html>
