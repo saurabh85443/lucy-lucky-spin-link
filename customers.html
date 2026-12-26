@@ -24,17 +24,17 @@ a{text-decoration:none}.back{background:transparent;color:#f5c542;width:auto;pad
 <div id="lock" class="card"><label for="pw"><b>Enter password</b></label>
 <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <p class="err" id="err"></p><button class="open" id="openBtn">Open list</button></div>
-<div id="main" style="display:none"><input class="search" id="search" placeholder="Search name, username or game"><button class="open" onclick="editForm(-1)" style="margin:8px 0">+ Add Customer</button>
+<div id="main" style="display:none"><input class="search" id="search" placeholder="Search name, username or game"><div style="display:flex;gap:8px;margin:8px 0"><button id="tabRegular" class="open" onclick="setTab('regular')">Regular Customers</button><button id="tabFreeplay" class="fb" onclick="setTab('freeplay')">Freeplay Only</button></div><button class="open" onclick="editForm(-1)" style="margin:8px 0">+ Add Customer</button>
 <div id="list"></div><div id="detail"></div></div>
 </div><script>
-let customers=[];
+let customers=[];let currentTab="regular";function setTab(t){currentTab=t;$("tabRegular").style.opacity=t==="regular"?"1":".55";$("tabFreeplay").style.opacity=t==="freeplay"?"1":".55";renderList();}
 const $=id=>document.getElementById(id);
 function initials(n){return n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}
 function avatar(c,cls){return c.photo?'<img class="'+cls+'" src="'+c.photo+'" alt="">':'<div class="initial '+cls+'">'+initials(c.name)+'</div>'}
 function renderList(){
  const q=$("search").value.toLowerCase();$("detail").innerHTML="";
- $("list").innerHTML=customers.filter(c=>JSON.stringify(c).toLowerCase().includes(q)).map((c,i)=>
- '<button class="cust" onclick="show('+customers.indexOf(c)+')">'+avatar(c,"")+'<div><b>'+c.name+'</b><span>'+c.page+' • '+c.games.map(g=>g.game).join(", ")+'</span></div></button>').join("")||'<p class="note">No customer found.</p>';
+ $("list").innerHTML=customers.filter(c=>((c.category||"regular")===currentTab)&&JSON.stringify(c).toLowerCase().includes(q)).map((c,i)=>
+ '<button class="cust" onclick="show('+customers.indexOf(c)+')">'+avatar(c,"")+'<div><b>'+c.name+'</b><span>'+c.page+' • '+c.games.map(g=>g.game).join(", ")+'</span></div></button>').join("")||'<p class="note">No customer in this list yet.</p>';
 }
 function show(i){history.pushState({view:"detail"},"");const c=customers[i];$("list").innerHTML="";
  $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button>'+avatar(c,"big")+
