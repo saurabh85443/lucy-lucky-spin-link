@@ -73,7 +73,7 @@ async function openList(){
  $("err").textContent="";
  const r=await fetch("/api/customers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("pw").value})});
  if(!r.ok){$("err").textContent="Wrong password. Please try again.";return;}
- const d=await r.json();sessionStorage.setItem("lucyPw",$("pw").value);customers=d.customers;try{const local=JSON.parse(localStorage.getItem("lucyCustomers")||"null");if(local&&local.length)customers=local;}catch(e){}$("lock").style.display="none";$("main").style.display="block";renderList();
+ const d=await r.json();sessionStorage.setItem("lucyPw",$("pw").value);customers=d.customers;try{const local=JSON.parse(localStorage.getItem("lucyCustomers")||"null");if(local&&local.length>customers.length)customers=local;}catch(e){}$("lock").style.display="none";$("main").style.display="block";renderList();
 }
 $("openBtn").onclick=openList;$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")openList()});
 $("search").addEventListener("input",renderList);window.addEventListener("popstate",()=>{if(customers.length)renderList();});const savedPw=sessionStorage.getItem("lucyPw");if(savedPw){$("pw").value=savedPw;openList();}
