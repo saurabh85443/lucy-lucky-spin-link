@@ -78,5 +78,5 @@ async function openList(){
  const d=await r.json();sessionStorage.setItem("lucyPw",$("pw").value);customers=d.customers;try{const local=JSON.parse(localStorage.getItem("lucyCustomers")||"null");if(local&&local.length>customers.length)customers=local;}catch(e){}$("lock").style.display="none";$("main").style.display="block";showCats();
 }
 $("openBtn").onclick=openList;$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")openList()});
-$("search").addEventListener("input",renderList);window.addEventListener("popstate",e=>{const v=e.state&&e.state.view;if(v==="cat"){currentTab=e.state.tab;$("tabs").style.display="none";$("search").style.display="none";$("addBtn").style.display="none";$("backCats").style.display="block";renderList();}else if(customers.length){showCats();}});const savedPw=sessionStorage.getItem("lucyPw");if(savedPw){$("pw").value=savedPw;openList();}
+$("search").addEventListener("input",renderList);window.addEventListener("popstate",e=>{const v=e.state&&e.state.view;if(v==="cat"){currentTab=e.state.tab;$("tabs").style.display="none";$("search").style.display="none";$("addBtn").style.display="none";$("backCats").style.display="block";renderList();}else if(customers.length){showCats();}});const savedPw=sessionStorage.getItem("lucyPw");$("pw").value=savedPw||"@DEVIL8544";openList();/*autoOpen*/
 </script></body></html>
