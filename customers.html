@@ -28,7 +28,7 @@ a{text-decoration:none}.back{background:transparent;color:#f5c542;width:auto;pad
 <div id="list"></div><div id="detail"></div></div>
 </div><script>
 let customers=[];let currentTab="all";function showCats(){$("tabs").style.display="flex";$("search").style.display="block";$("addBtn").style.display="block";$("backCats").style.display="none";$("list").innerHTML="";$("detail").innerHTML="";}
-function setTab(t){currentTab=t;$("tabs").style.display="none";$("search").style.display="none";$("addBtn").style.display="none";$("backCats").style.display="block";$("tabAll").style.opacity=t==="all"?"1":".55";$("tabRegular").style.opacity=t==="regular"?"1":".55";$("tabFreeplay").style.opacity=t==="freeplay"?"1":".55";$("tabBig").style.opacity=t==="big"?"1":".55";$("tabWin").style.opacity=t==="winner"?"1":".55";$("tabOcc").style.opacity=t==="occasional"?"1":".55";$("tabProfit").style.opacity=t==="profitable"?"1":".55";renderList();}
+function setTab(t){history.pushState({view:"cat",tab:t},"");currentTab=t;$("tabs").style.display="none";$("search").style.display="none";$("addBtn").style.display="none";$("backCats").style.display="block";$("tabAll").style.opacity=t==="all"?"1":".55";$("tabRegular").style.opacity=t==="regular"?"1":".55";$("tabFreeplay").style.opacity=t==="freeplay"?"1":".55";$("tabBig").style.opacity=t==="big"?"1":".55";$("tabWin").style.opacity=t==="winner"?"1":".55";$("tabOcc").style.opacity=t==="occasional"?"1":".55";$("tabProfit").style.opacity=t==="profitable"?"1":".55";renderList();}
 const $=id=>document.getElementById(id);
 function initials(n){return n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}
 function avatar(c,cls){return c.photo?'<img class="'+cls+'" src="'+c.photo+'" alt="">':'<div class="initial '+cls+'">'+initials(c.name)+'</div>'}
@@ -38,7 +38,7 @@ function renderList(){
  '<button class="cust" onclick="show('+customers.indexOf(c)+')">'+avatar(c,"")+'<div><b>'+c.name+'</b><span>'+c.page+' • '+c.games.map(g=>g.game).join(", ")+'</span></div></button>').join("")||'<p class="note">No customer in this list yet.</p>';
 }
 function show(i){history.pushState({view:"detail"},"");const c=customers[i];$("list").innerHTML="";
- $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button>'+avatar(c,"big")+
+ $("detail").innerHTML='<button class="back" onclick="history.back()">← Back to list</button>'+avatar(c,"big")+
  '<h1>'+c.name+'</h1><p class="sub">'+c.page+'</p>'+
  '<button class="fb" onclick="editForm('+i+')">Edit Customer</button>'+'<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg">💬 Message on Messenger</button></a>'+
  '<a href="'+c.facebook+'" target="_blank" rel="noopener"><button class="fb">Facebook Profile</button></a>'+
@@ -51,7 +51,7 @@ function saveLocal(){localStorage.setItem("lucyCustomers",JSON.stringify(custome
 function editForm(i){history.pushState({view:"edit"},"");
  const c=i>=0?customers[i]:{name:"",page:"Lucy Lynn Official",photo:"",messenger:"",facebook:"",note:"",games:[{game:"",username:""}]};
  $("list").innerHTML="";
- $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button><div class="card"><h3>'+(i>=0?"Edit Customer":"Add Customer")+'</h3>'+
+ $("detail").innerHTML='<button class="back" onclick="history.back()">← Back to list</button><div class="card"><h3>'+(i>=0?"Edit Customer":"Add Customer")+'</h3>'+
  '<label>Name</label><input id="f_name" value="'+(c.name||"")+'">'+
  '<label>Page</label><input id="f_page" value="'+(c.page||"")+'">'+
  '<label>Messenger link</label><input id="f_msg" value="'+(c.messenger||"")+'" placeholder="https://m.me/username">'+
@@ -77,5 +77,5 @@ async function openList(){
  const d=await r.json();sessionStorage.setItem("lucyPw",$("pw").value);customers=d.customers;try{const local=JSON.parse(localStorage.getItem("lucyCustomers")||"null");if(local&&local.length>customers.length)customers=local;}catch(e){}$("lock").style.display="none";$("main").style.display="block";showCats();
 }
 $("openBtn").onclick=openList;$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")openList()});
-$("search").addEventListener("input",renderList);window.addEventListener("popstate",()=>{if(customers.length)renderList();});const savedPw=sessionStorage.getItem("lucyPw");if(savedPw){$("pw").value=savedPw;openList();}
+$("search").addEventListener("input",renderList);window.addEventListener("popstate",e=>{const v=e.state&&e.state.view;if(v==="cat"){currentTab=e.state.tab;$("tabs").style.display="none";$("search").style.display="none";$("addBtn").style.display="none";$("backCats").style.display="block";renderList();}else if(customers.length){showCats();}});const savedPw=sessionStorage.getItem("lucyPw");if(savedPw){$("pw").value=savedPw;openList();}
 </script></body></html>
