@@ -55,8 +55,8 @@ function editForm(i){history.pushState({view:"edit"},"");
  $("detail").innerHTML='<button class="back" onclick="history.back()">← Back to list</button><div class="card"><h3>'+(i>=0?"Edit Customer":"Add Customer")+'</h3>'+
  '<label>Name</label><input id="f_name" value="'+(c.name||"")+'">'+
  '<label>Page</label><input id="f_page" value="'+(c.page||"")+'">'+
- '<label>Messenger link</label><input id="f_msg" value="'+(c.messenger||"")+'" placeholder="https://m.me/username">'+
- '<label>Facebook profile link</label><input id="f_fb" value="'+(c.facebook||"")+'" placeholder="https://www.facebook.com/username">'+
+ '<label>Messenger / Telegram link</label><input id="f_msg" value="'+(c.messenger||"")+'" placeholder="https://m.me/username or https://t.me/username">'+
+ '<label>Facebook / Telegram profile link</label><input id="f_fb" value="'+(c.facebook||"")+'" placeholder="https://www.facebook.com/username">'+
  '<label>Games (one per line: Game: username)</label><input id="f_games" value="'+c.games.map(g=>g.game+": "+g.username).join(" | ")+'">'+
  '<label>Note</label><input id="f_note" value="'+(c.note||"")+'">'+
  '<button class="open" onclick="saveForm('+i+')">Save</button></div>';
