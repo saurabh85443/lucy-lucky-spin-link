@@ -1,1 +1,1 @@
-{"cleanUrls":true}
+{"cleanUrls": true, "rewrites": [{"source": "/api/offers", "destination": "https://lucy-lucky-spin.netlify.app/api/offers"}, {"source": "/api/redeem", "destination": "https://lucy-lucky-spin.netlify.app/api/redeem"}, {"source": "/og-image.jpg", "destination": "https://lucy-lucky-spin.netlify.app/og-image.jpg"}]}
