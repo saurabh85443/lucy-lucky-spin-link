@@ -41,8 +41,8 @@ function renderList(){
 function show(i){history.pushState({view:"detail"},"");const c=customers[i];$("list").innerHTML="";
  $("detail").innerHTML='<button class="back" onclick="history.back()">← Back to list</button>'+avatar(c,"big")+
  '<h1>'+c.name+'</h1><p class="sub">'+c.page+'</p>'+
- '<button class="fb" onclick="editForm('+i+')">Edit Customer</button>'+'<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg">💬 Message on Messenger</button></a>'+
- '<a href="'+c.facebook+'" target="_blank" rel="noopener"><button class="fb">Facebook Profile</button></a>'+
+ '<button class="fb" onclick="editForm('+i+')">Edit Customer</button>'+((c.messenger&&c.messenger.includes('t.me'))?'<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg" style="background:#229ED9">✈️ Message on Telegram</button></a>':c.messenger?'<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg">💬 Message on Messenger</button></a>':'<button class="msg" style="background:#229ED9">✈️ Telegram Customer</button>')+
+ ((c.facebook&&c.facebook.includes('t.me'))?'':c.facebook?'<a href="'+c.facebook+'" target="_blank" rel="noopener"><button class="fb">Facebook Profile</button></a>':'')+
  '<h3>Games they play</h3>'+c.games.map(g=>'<div class="game"><div><b>'+g.game+'</b><br>Username: '+g.username+'</div><button class="copy" onclick="navigator.clipboard.writeText(\''+g.username+'\');this.textContent=\'Copied\'">Copy</button></div>').join("")+
  (c.note?'<p class="note">'+c.note+'</p>':"");
  window.scrollTo(0,0);
