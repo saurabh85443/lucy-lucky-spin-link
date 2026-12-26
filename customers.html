@@ -24,7 +24,7 @@ a{text-decoration:none}.back{background:transparent;color:#f5c542;width:auto;pad
 <div id="lock" class="card"><label for="pw"><b>Enter password</b></label>
 <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <p class="err" id="err"></p><button class="open" id="openBtn">Open list</button></div>
-<div id="main" style="display:none"><input class="search" id="search" placeholder="Search name, username or game">
+<div id="main" style="display:none"><input class="search" id="search" placeholder="Search name, username or game"><button class="open" onclick="editForm(-1)" style="margin:8px 0">+ Add Customer</button>
 <div id="list"></div><div id="detail"></div></div>
 </div><script>
 let customers=[];
@@ -39,17 +39,41 @@ function renderList(){
 function show(i){const c=customers[i];$("list").innerHTML="";
  $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button>'+avatar(c,"big")+
  '<h1>'+c.name+'</h1><p class="sub">'+c.page+'</p>'+
- '<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg">💬 Message on Messenger</button></a>'+
+ '<button class="fb" onclick="editForm('+i+')">Edit Customer</button>'+'<a href="'+c.messenger+'" target="_blank" rel="noopener"><button class="msg">💬 Message on Messenger</button></a>'+
  '<a href="'+c.facebook+'" target="_blank" rel="noopener"><button class="fb">Facebook Profile</button></a>'+
  '<h3>Games they play</h3>'+c.games.map(g=>'<div class="game"><div><b>'+g.game+'</b><br>Username: '+g.username+'</div><button class="copy" onclick="navigator.clipboard.writeText(\''+g.username+'\');this.textContent=\'Copied\'">Copy</button></div>').join("")+
  (c.note?'<p class="note">'+c.note+'</p>':"");
  window.scrollTo(0,0);
 }
+
+function saveLocal(){localStorage.setItem("lucyCustomers",JSON.stringify(customers))}
+function editForm(i){
+ const c=i>=0?customers[i]:{name:"",page:"Lucy Lynn Official",photo:"",messenger:"",facebook:"",note:"",games:[{game:"",username:""}]};
+ $("list").innerHTML="";
+ $("detail").innerHTML='<button class="back" onclick="renderList()">← Back to list</button><div class="card"><h3>'+(i>=0?"Edit Customer":"Add Customer")+'</h3>'+
+ '<label>Name</label><input id="f_name" value="'+(c.name||"")+'">'+
+ '<label>Page</label><input id="f_page" value="'+(c.page||"")+'">'+
+ '<label>Messenger link</label><input id="f_msg" value="'+(c.messenger||"")+'" placeholder="https://m.me/username">'+
+ '<label>Facebook profile link</label><input id="f_fb" value="'+(c.facebook||"")+'" placeholder="https://www.facebook.com/username">'+
+ '<label>Games (one per line: Game: username)</label><input id="f_games" value="'+c.games.map(g=>g.game+": "+g.username).join(" | ")+'">'+
+ '<label>Note</label><input id="f_note" value="'+(c.note||"")+'">'+
+ '<button class="open" onclick="saveForm('+i+')">Save</button></div>';
+ window.scrollTo(0,0);
+}
+function saveForm(i){
+ const games=$("f_games").value.split("|").map(x=>x.trim()).filter(Boolean).map(x=>{const a=x.split(":");return{game:(a[0]||"").trim(),username:(a.slice(1).join(":")||"").trim()}});
+ const c={name:$("f_name").value.trim(),page:$("f_page").value.trim()||"Lucy Lynn Official",photo:i>=0?customers[i].photo:"",messenger:$("f_msg").value.trim(),facebook:$("f_fb").value.trim(),note:$("f_note").value.trim(),games:games};
+ if(!c.name){alert("Please enter customer name");return;}
+ if(i>=0)customers[i]=c;else customers.push(c);
+ customers.sort((a,b)=>a.name.localeCompare(b.name));saveLocal();renderList();
+ alert("Saved on this phone. Tell Zoya the customer name to update it for everyone.");
+}
+
 async function openList(){
  $("err").textContent="";
  const r=await fetch("/api/customers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("pw").value})});
  if(!r.ok){$("err").textContent="Wrong password. Please try again.";return;}
- const d=await r.json();customers=d.customers;$("lock").style.display="none";$("main").style.display="block";renderList();
+ const d=await r.json();customers=d.customers;try{const local=JSON.parse(localStorage.getItem("lucyCustomers")||"null");if(local&&local.length)customers=local;}catch(e){}$("lock").style.display="none";$("main").style.display="block";renderList();
 }
 $("openBtn").onclick=openList;$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")openList()});
 $("search").addEventListener("input",renderList);
