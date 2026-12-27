@@ -168,7 +168,7 @@ async function unlock() {
     usedCode = data.code;
     wheelEl.classList.remove('locked');
     document.getElementById('lockIcon').textContent = '👑';
-    statusEl.textContent = `🎄 Good luck, ${playerName}! Your Christmas wheel is unlocked — press SPIN NOW.`;
+    statusEl.textContent = `🎆 Good luck, ${playerName}! Your New Year wheel is unlocked — press SPIN NOW.`;
     spinBtn.disabled = false;
     unlockBtn.textContent = 'SPIN UNLOCKED ✓';
     nameInput.disabled = true;
@@ -202,9 +202,9 @@ function spin() {
   window.setTimeout(() => {
     spinning = false;
     spinBtn.textContent = 'SPIN USED';
-    statusEl.textContent = `🎄🎁 Merry Christmas, ${playerName}! You won: ${wonPrize}`;
+    statusEl.textContent = `🎆🎁 Happy New Year, ${playerName}! You won: ${wonPrize}`;
     resultText.innerHTML =
-      `🎅 Merry Christmas, <strong>${escapeXml(playerName)}</strong>! You won<br><strong style="font-size:1.35rem;color:#f6e27a">${escapeXml(wonPrize)}</strong>` +
+      `🎆 Happy New Year, <strong>${escapeXml(playerName)}</strong>! You won<br><strong style="font-size:1.35rem;color:#f6e27a">${escapeXml(wonPrize)}</strong>` +
       `<br><br>Your code: <strong>${escapeXml(usedCode)}</strong><br><br>📸 <strong>Take a screenshot of this winning screen</strong> and send it to our <strong>Lucy Lynn Official</strong> page on Messenger to claim your reward. 🎁`;
     modal.hidden = false;
     if (window.llSpinSound) window.llSpinSound.winChime();
