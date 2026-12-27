@@ -223,7 +223,7 @@ document.getElementById('closeModal').addEventListener('click', () => {
 });
 
 
-/* ---------------- Christmas music: "Jingle Bells" ----------------
+/* ---------------- New Year music: "Auld Lang Syne" ----------------
  * Public-domain melody arranged for WebAudio — no audio files.
  * Bright music-box melody over warm chord pads, soft bass, gentle
  * arpeggios and sleigh-bell shaker, with a touch of generated reverb.
@@ -231,7 +231,7 @@ document.getElementById('closeModal').addEventListener('click', () => {
  * load and otherwise start on the first tap/click/keypress.
  * The 🔔/🔇 button mutes/unmutes; the choice is kept for this session.
  */
-(function christmasMusic() {
+(function newYearMusic() {
   const toggleBtn = document.getElementById('musicToggle');
   if (!toggleBtn) return;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -240,23 +240,15 @@ document.getElementById('closeModal').addEventListener('click', () => {
     return;
   }
 
-  // Chorus of "Jingle Bells": [note, beats], bright C5-G5 register.
-  const NOTE = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+  // Chorus of "Auld Lang Syne" (New Year tune): [note, beats], bright C5-G5 register.
+  const NOTE = { G: 392.0, C: 523.25, D: 587.33, E: 659.25, F: 698.46, A: 880.0 };
   const MELODY = [
-    ['E', 1], ['E', 1], ['E', 2],
-    ['E', 1], ['E', 1], ['E', 2],
-    ['E', 1], ['G', 1], ['C', 1.5], ['D', 0.5], ['E', 4],
-    ['F', 1], ['F', 1], ['F', 1.5], ['F', 0.5],
-    ['F', 1], ['E', 1], ['E', 1], ['E', 1],
-    ['E', 1], ['D', 1], ['D', 1], ['E', 1], ['D', 2], ['G', 2],
-    ['E', 1], ['E', 1], ['E', 2],
-    ['E', 1], ['E', 1], ['E', 2],
-    ['E', 1], ['G', 1], ['C', 1.5], ['D', 0.5], ['E', 4],
-    ['F', 1], ['F', 1], ['F', 1.5], ['F', 0.5],
-    ['F', 1], ['E', 1], ['E', 1], ['E', 1],
-    ['G', 1], ['G', 1], ['F', 1], ['D', 1], ['C', 4],
+    ['G',1],['C',1.5],['C',0.5],['C',1],['E',1],['D',1.5],['C',0.5],['D',1],['E',1],
+    ['E',1.5],['C',0.5],['C',1],['E',1],['D',2],['D',2],
+    ['G',1],['C',1.5],['C',0.5],['C',1],['E',1],['D',1.5],['C',0.5],['D',1],['E',1],
+    ['D',1.5],['E',0.5],['D',1],['C',1],['C',4],
   ];
-  const BEAT_SECONDS = 0.38; // lively sleigh tempo
+  const BEAT_SECONDS = 0.45; // lively sleigh tempo
   const LOOP_PAUSE_MS = 1800;
   const MUSIC_LEVEL = 0.42; // pleasant background level (via compressor)
   const DUCK_LEVEL = 0.12; // while the wheel spins
@@ -299,7 +291,7 @@ document.getElementById('closeModal').addEventListener('click', () => {
     toggleBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
     toggleBtn.setAttribute(
       'aria-label',
-      muted ? 'Turn Christmas music on' : 'Turn Christmas music off'
+      muted ? 'Turn New Year music on' : 'Turn New Year music off'
     );
   }
 
