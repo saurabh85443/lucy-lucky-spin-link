@@ -4,89 +4,118 @@
 <meta property="og:description" content="Race your bike, dodge traffic, collect coins! 🏁">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#0f0524,#2a0a5e);color:#fff;text-align:center;overflow:hidden}
-h1{margin:10px 0 2px;color:#ffd700;font-size:26px;text-shadow:0 2px 8px #000}
-#hud{display:flex;justify-content:center;gap:18px;font-weight:bold;font-size:17px;margin:4px}
-canvas{display:block;margin:6px auto;background:#1a7a2e;border:3px solid #ffd700;border-radius:14px;max-width:96vw;touch-action:none}
+body{margin:0;font-family:Arial,sans-serif;background:#160838;color:#fff;text-align:center;overflow:hidden}
+h1{margin:8px 0 2px;color:#ffd700;font-size:24px}
+#hud{display:flex;justify-content:center;gap:16px;font-weight:bold;font-size:16px;margin:4px}
+canvas{display:block;margin:6px auto;border:3px solid #ffd700;border-radius:14px;max-width:96vw;touch-action:none}
 #btns{display:flex;justify-content:center;gap:14px;margin:8px}
-button{background:linear-gradient(180deg,#ffd700,#ff8c00);border:none;border-radius:14px;padding:16px 26px;font-size:22px;font-weight:bold;color:#2a0a5e;cursor:pointer}
+button{background:#ffb300;border:none;border-radius:14px;padding:16px 26px;font-size:22px;font-weight:bold;color:#2a0a5e}
 button:active{transform:scale(.95)}
-#msg{font-size:18px;font-weight:bold;min-height:24px;color:#ffe98a}
+#msg{font-size:17px;font-weight:bold;min-height:22px;color:#ffe98a}
 </style></head><body>
 <h1>🏍️ BIKE RACING 🏁</h1>
-<div id="hud"><span>⭐ Score: <span id="score">0</span></span><span>🪙 Coins: <span id="coins">0</span></span><span>🚀 Speed: <span id="speed">1</span>x</span></div>
-<canvas id="game" width="360" height="480"></canvas>
-<div id="msg">Tap START to race! 🏍️💨</div>
+<div id="hud"><span>⭐ <span id="score">0</span></span><span>🪙 <span id="coins">0</span></span><span>🚀 <span id="speed">1</span>x</span></div>
+<canvas id="game" width="320" height="440"></canvas>
+<div id="msg">Hold ◀ ▶ buttons to steer, or drag the bike! 🏍️</div>
 <div id="btns"><button id="left">⬅️</button><button id="start">▶️ START</button><button id="right">➡️</button></div>
 <script>
 const c=document.getElementById('game'),x=c.getContext('2d');
-let lane=1,score=0,coins=0,speed=3,playing=false,roadY=0,items=[],frame=0;
-const lanes=[70,180,290];
+const lanes=[62,160,258];
+let lane=1,bikeX=160,steer=0,score=0,coins=0,speed=180,playing=false,roadY=0,items=[],last=0,spawn=0,elapsed=0;
+const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),speedEl=document.getElementById('speed'),msgEl=document.getElementById('msg'),startBtn=document.getElementById('start');
+function car(cx,cy,color){
+ x.fillStyle=color;x.beginPath();x.roundRect(cx-24,cy-36,48,72,10);x.fill();
+ x.fillStyle='#bfe8ff';x.fillRect(cx-17,cy-22,34,20);x.fillRect(cx-17,cy+8,34,16);
+ x.fillStyle='#111';
+ x.fillRect(cx-28,cy-28,7,16);x.fillRect(cx+21,cy-28,7,16);x.fillRect(cx-28,cy+14,7,16);x.fillRect(cx+21,cy+14,7,16);
+ x.fillStyle='#fff9a8';x.fillRect(cx-18,cy+30,10,6);x.fillRect(cx+8,cy+30,10,6);
+}
+function bike(cx,cy){
+ x.fillStyle='#111';x.beginPath();x.ellipse(cx,cy+26,7,16,0,0,7);x.fill();
+ x.beginPath();x.ellipse(cx,cy-26,6,14,0,0,7);x.fill();
+ x.strokeStyle='#e01b2f';x.lineWidth=9;x.lineCap='round';
+ x.beginPath();x.moveTo(cx,cy+24);x.lineTo(cx,cy-8);x.lineTo(cx,cy-26);x.stroke();
+ x.strokeStyle='#222';x.lineWidth=5;
+ x.beginPath();x.moveTo(cx-20,cy-18);x.lineTo(cx+20,cy-18);x.stroke();
+ x.fillStyle='#ffd700';x.beginPath();x.arc(cx,cy-2,11,0,7);x.fill();
+ x.fillStyle='#1b3fae';x.beginPath();x.arc(cx,cy-2,7,0,7);x.fill();
+}
+function coin(cx,cy){
+ x.fillStyle='#ffd700';x.beginPath();x.arc(cx,cy,14,0,7);x.fill();
+ x.strokeStyle='#b8860b';x.lineWidth=3;x.stroke();
+ x.fillStyle='#8a6508';x.font='bold 15px Arial';x.textAlign='center';x.fillText('$',cx,cy+5);
+}
 function draw(){
- x.fillStyle='#1a7a2e';x.fillRect(0,0,360,480);
- x.fillStyle='#333';x.fillRect(30,0,300,480);
+ x.fillStyle='#1a7a2e';x.fillRect(0,0,320,440);
+ x.fillStyle='#333';x.fillRect(24,0,272,440);
  x.fillStyle='#fff';
- for(let y=-40;y<480;y+=60){x.fillRect(122,y+roadY%60,8,34);x.fillRect(230,y+roadY%60,8,34);}
- x.fillStyle='#ffd700';x.fillRect(30,0,6,480);x.fillRect(324,0,6,480);
- items.forEach(it=>{
-   x.font='40px Arial';x.textAlign='center';
-   x.fillText(it.type==='coin'?'🪙':it.emoji,lanes[it.lane],it.y);
- });
- x.font='54px Arial';x.textAlign='center';
- x.fillText('🏍️',lanes[lane],440);
+ const off=roadY%56;
+ for(let y=-56;y<440;y+=56){x.fillRect(107,y+off,7,32);x.fillRect(206,y+off,7,32);}
+ x.fillStyle='#ffd700';x.fillRect(24,0,5,440);x.fillRect(291,0,5,440);
+ for(const it of items){ if(it.coin)coin(lanes[it.lane],it.y); else car(lanes[it.lane],it.y,it.color); }
+ bike(bikeX,392);
 }
-function loop(){
+function loop(t){
  if(!playing)return;
- frame++;roadY+=speed;score+=1;
- if(frame%55===0){
+ const dt=Math.min((t-last)/1000,0.05);last=t;
+ elapsed+=dt;roadY+=speed*dt;score+=Math.round(60*dt);
+ spawn-=dt;
+ if(spawn<=0){
+   spawn=Math.max(0.55,1.05-speed/600);
    const isCoin=Math.random()<0.35;
-   items.push({lane:Math.floor(Math.random()*3),y:-30,type:isCoin?'coin':'car',emoji:['🚗','🚙','🚕','🛻'][Math.floor(Math.random()*4)]});
+   items.push({lane:(Math.random()*3)|0,y:-50,coin:isCoin,color:['#d7263d','#2274e0','#f2b705','#7b2ff7'][(Math.random()*4)|0]});
  }
- if(frame%400===0&&speed<9)speed+=0.7;
- items.forEach(it=>it.y+=speed+2);
- items=items.filter(it=>{
-   if(it.y>400&&it.y<465&&it.lane===lane){
-     if(it.type==='coin'){coins++;score+=50;beep(880);return false;}
-     gameOver();return false;
+ if(elapsed>6){elapsed=0;if(speed<460)speed+=35;}
+ bikeX+=steer*330*dt; bikeX=Math.max(52,Math.min(268,bikeX)); lane=bikeX<111?0:(bikeX<209?1:2);
+ const dy=(speed+70)*dt;
+ for(let i=items.length-1;i>=0;i--){
+   const it=items[i];it.y+=dy;
+   if(it.y>350&&it.y<432&&it.lane===lane){
+     if(it.coin){coins++;score+=50;coinsEl.textContent=coins;items.splice(i,1);continue;}
+     gameOver();return;
    }
-   return it.y<510;
- });
- document.getElementById('score').textContent=score;
- document.getElementById('coins').textContent=coins;
- document.getElementById('speed').textContent=(speed/3).toFixed(1);
+   if(it.y>490)items.splice(i,1);
+ }
+ scoreEl.textContent=score;
+ speedEl.textContent=(speed/180).toFixed(1);
  draw();
- if(playing)requestAnimationFrame(loop);
+ requestAnimationFrame(loop);
 }
-let AC;
-function beep(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=0.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+0.12);}catch(e){}}
 function gameOver(){
- playing=false;beep(160);
- document.getElementById('msg').textContent='💥 Crash! Score: '+score+' 🪙 '+coins+' — Tap START again!';
- document.getElementById('start').textContent='🔄 RESTART';
+ playing=false;
+ msgEl.textContent='💥 Crash! Score: '+score+' 🪙 '+coins+' — Tap RESTART!';
+ startBtn.textContent='🔄 RESTART';
  draw();
 }
 function start(){
- lane=1;score=0;coins=0;speed=3;items=[];frame=0;playing=true;
- document.getElementById('msg').textContent='🏁 Go! Dodge cars, collect coins!';
- document.getElementById('start').textContent='⏸️ PLAYING';
- beep(660);loop();
+ lane=1;bikeX=160;score=0;coins=0;speed=180;items=[];spawn=0.4;elapsed=0;playing=true;
+ coinsEl.textContent='0';
+ msgEl.textContent='🏁 Go! Dodge cars, collect coins!';
+ startBtn.textContent='⏸️ PLAYING';
+ last=performance.now();
+ requestAnimationFrame(loop);
 }
-document.getElementById('start').onclick=()=>{if(!playing)start();};
-document.getElementById('left').onclick=()=>{if(lane>0)lane--;draw();};
-document.getElementById('right').onclick=()=>{if(lane<2)lane++;draw();};
+startBtn.onclick=()=>{if(!playing)start();};
+function hold(id,dir){const el=document.getElementById(id);
+ const on=e=>{e.preventDefault();steer=dir;};const off=()=>{if(steer===dir)steer=0;};
+ el.addEventListener('touchstart',on,{passive:false});el.addEventListener('touchend',off);el.addEventListener('touchcancel',off);
+ el.addEventListener('mousedown',on);el.addEventListener('mouseup',off);el.addEventListener('mouseleave',off);}
+hold('left',-1);hold('right',1);
 document.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft'&&lane>0)lane--;
- if(e.key==='ArrowRight'&&lane<2)lane++;
+ if(e.key==='ArrowLeft')steer=-1;
+ if(e.key==='ArrowRight')steer=1;
  if(e.key===' '&&!playing)start();
- draw();
 });
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer=0;});
 let tx=null;
-c.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});
-c.addEventListener('touchend',e=>{
- if(tx===null)return;
- const dx=e.changedTouches[0].clientX-tx;
- if(dx>30&&lane<2)lane++; else if(dx<-30&&lane>0)lane--;
- tx=null;draw();
-});
+c.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+c.addEventListener('touchmove',e=>{
+ const r=c.getBoundingClientRect();
+ bikeX=(e.touches[0].clientX-r.left)*(320/r.width);
+ bikeX=Math.max(52,Math.min(268,bikeX));
+ if(!playing)draw();
+ e.preventDefault();
+},{passive:false});
+c.addEventListener('touchend',()=>{tx=null;},{passive:true});
 draw();
 </script></body></html>
