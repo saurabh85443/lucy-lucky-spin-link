@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🏍️ Bike Racing Game</title>
+<meta property="og:title" content="🏍️ Bike Racing Game — Play Now!">
+<meta property="og:description" content="Race your bike, dodge traffic, collect coins! 🏁">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#0f0524,#2a0a5e);color:#fff;text-align:center;overflow:hidden}
+h1{margin:10px 0 2px;color:#ffd700;font-size:26px;text-shadow:0 2px 8px #000}
+#hud{display:flex;justify-content:center;gap:18px;font-weight:bold;font-size:17px;margin:4px}
+canvas{display:block;margin:6px auto;background:#1a7a2e;border:3px solid #ffd700;border-radius:14px;max-width:96vw;touch-action:none}
+#btns{display:flex;justify-content:center;gap:14px;margin:8px}
+button{background:linear-gradient(180deg,#ffd700,#ff8c00);border:none;border-radius:14px;padding:16px 26px;font-size:22px;font-weight:bold;color:#2a0a5e;cursor:pointer}
+button:active{transform:scale(.95)}
+#msg{font-size:18px;font-weight:bold;min-height:24px;color:#ffe98a}
+</style></head><body>
+<h1>🏍️ BIKE RACING 🏁</h1>
+<div id="hud"><span>⭐ Score: <span id="score">0</span></span><span>🪙 Coins: <span id="coins">0</span></span><span>🚀 Speed: <span id="speed">1</span>x</span></div>
+<canvas id="game" width="360" height="480"></canvas>
+<div id="msg">Tap START to race! 🏍️💨</div>
+<div id="btns"><button id="left">⬅️</button><button id="start">▶️ START</button><button id="right">➡️</button></div>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');
+let lane=1,score=0,coins=0,speed=3,playing=false,roadY=0,items=[],frame=0;
+const lanes=[70,180,290];
+function draw(){
+ x.fillStyle='#1a7a2e';x.fillRect(0,0,360,480);
+ x.fillStyle='#333';x.fillRect(30,0,300,480);
+ x.fillStyle='#fff';
+ for(let y=-40;y<480;y+=60){x.fillRect(122,y+roadY%60,8,34);x.fillRect(230,y+roadY%60,8,34);}
+ x.fillStyle='#ffd700';x.fillRect(30,0,6,480);x.fillRect(324,0,6,480);
+ items.forEach(it=>{
+   x.font='40px Arial';x.textAlign='center';
+   x.fillText(it.type==='coin'?'🪙':it.emoji,lanes[it.lane],it.y);
+ });
+ x.font='54px Arial';x.textAlign='center';
+ x.fillText('🏍️',lanes[lane],440);
+}
+function loop(){
+ if(!playing)return;
+ frame++;roadY+=speed;score+=1;
+ if(frame%55===0){
+   const isCoin=Math.random()<0.35;
+   items.push({lane:Math.floor(Math.random()*3),y:-30,type:isCoin?'coin':'car',emoji:['🚗','🚙','🚕','🛻'][Math.floor(Math.random()*4)]});
+ }
+ if(frame%400===0&&speed<9)speed+=0.7;
+ items.forEach(it=>it.y+=speed+2);
+ items=items.filter(it=>{
+   if(it.y>400&&it.y<465&&it.lane===lane){
+     if(it.type==='coin'){coins++;score+=50;beep(880);return false;}
+     gameOver();return false;
+   }
+   return it.y<510;
+ });
+ document.getElementById('score').textContent=score;
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('speed').textContent=(speed/3).toFixed(1);
+ draw();
+ if(playing)requestAnimationFrame(loop);
+}
+let AC;
+function beep(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=0.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+0.12);}catch(e){}}
+function gameOver(){
+ playing=false;beep(160);
+ document.getElementById('msg').textContent='💥 Crash! Score: '+score+' 🪙 '+coins+' — Tap START again!';
+ document.getElementById('start').textContent='🔄 RESTART';
+ draw();
+}
+function start(){
+ lane=1;score=0;coins=0;speed=3;items=[];frame=0;playing=true;
+ document.getElementById('msg').textContent='🏁 Go! Dodge cars, collect coins!';
+ document.getElementById('start').textContent='⏸️ PLAYING';
+ beep(660);loop();
+}
+document.getElementById('start').onclick=()=>{if(!playing)start();};
+document.getElementById('left').onclick=()=>{if(lane>0)lane--;draw();};
+document.getElementById('right').onclick=()=>{if(lane<2)lane++;draw();};
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'&&lane>0)lane--;
+ if(e.key==='ArrowRight'&&lane<2)lane++;
+ if(e.key===' '&&!playing)start();
+ draw();
+});
+let tx=null;
+c.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});
+c.addEventListener('touchend',e=>{
+ if(tx===null)return;
+ const dx=e.changedTouches[0].clientX-tx;
+ if(dx>30&&lane<2)lane++; else if(dx<-30&&lane>0)lane--;
+ tx=null;draw();
+});
+draw();
+</script></body></html>
