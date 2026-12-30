@@ -14,15 +14,15 @@ button:active{transform:scale(.95)}
 #msg{font-size:17px;font-weight:bold;min-height:22px;color:#ffe98a}
 </style></head><body>
 <h1>🏍️ BIKE RACING 🏁</h1>
-<div id="hud"><span>⭐ <span id="score">0</span></span><span>🪙 <span id="coins">0</span></span><span>🚀 <span id="speed">1</span>x</span></div>
+<div id="hud"><span>⭐ <span id="score">0</span></span><span>🪙 <span id="coins">0</span></span><span>🚀 <span id="speed">1</span>x</span><span>🏆 <span id="best">0</span></span></div>
 <canvas id="game" width="320" height="440"></canvas>
 <div id="msg">Hold ◀ ▶ buttons to steer, or drag the bike! 🏍️</div>
-<div id="btns"><button id="left">⬅️</button><button id="start">▶️ START</button><button id="right">➡️</button></div>
+<div id="btns"><button id="left">⬅️</button><button id="start">▶️ START</button><button id="right">➡️</button><button id="nitro">🔥 NITRO</button></div>
 <script>
 const c=document.getElementById('game'),x=c.getContext('2d');
 const lanes=[62,160,258];
-let lane=1,bikeX=160,steer=0,score=0,coins=0,speed=180,playing=false,roadY=0,items=[],last=0,spawn=0,elapsed=0;
-const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),speedEl=document.getElementById('speed'),msgEl=document.getElementById('msg'),startBtn=document.getElementById('start');
+let lane=1,bikeX=160,steer=0,nitro=false,best=+(localStorage.getItem('bikeBest')||0),score=0,coins=0,speed=180,playing=false,roadY=0,items=[],last=0,spawn=0,elapsed=0;
+const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),speedEl=document.getElementById('speed'),msgEl=document.getElementById('msg'),bestEl=document.getElementById('best'),startBtn=document.getElementById('start');
 function car(cx,cy,color){
  x.fillStyle=color;x.beginPath();x.roundRect(cx-24,cy-36,48,72,10);x.fill();
  x.fillStyle='#bfe8ff';x.fillRect(cx-17,cy-22,34,20);x.fillRect(cx-17,cy+8,34,16);
@@ -47,18 +47,30 @@ function coin(cx,cy){
 }
 function draw(){
  x.fillStyle='#1a7a2e';x.fillRect(0,0,320,440);
+ for(let y=-70;y<440;y+=84){const ty=y+(roadY*0.9)%84;
+  x.fillStyle='#5b3a1a';x.fillRect(8,ty+22,5,14);x.fillStyle='#0d5c22';x.beginPath();x.arc(10,ty+14,13,0,7);x.fill();
+  x.fillStyle='#5b3a1a';x.fillRect(306,ty+64,5,14);x.fillStyle='#0d5c22';x.beginPath();x.arc(308,ty+56,13,0,7);x.fill();}
  x.fillStyle='#333';x.fillRect(24,0,272,440);
  x.fillStyle='#fff';
  const off=roadY%56;
  for(let y=-56;y<440;y+=56){x.fillRect(107,y+off,7,32);x.fillRect(206,y+off,7,32);}
  x.fillStyle='#ffd700';x.fillRect(24,0,5,440);x.fillRect(291,0,5,440);
  for(const it of items){ if(it.coin)coin(lanes[it.lane],it.y); else car(lanes[it.lane],it.y,it.color); }
- bike(bikeX,392);
+ x.save();x.translate(bikeX,392);x.rotate(steer*0.18);
+ if(nitro&&playing){x.fillStyle='#ff6a00';x.beginPath();x.moveTo(-6,38);x.lineTo(0,72+Math.random()*18);x.lineTo(6,38);x.fill();
+  x.fillStyle='#ffd700';x.beginPath();x.moveTo(-3,38);x.lineTo(0,58);x.lineTo(3,38);x.fill();}
+ bike(0,0);
+ x.fillStyle='#1b3fae';x.beginPath();x.ellipse(0,-6,11,17,0,0,7);x.fill();
+ x.strokeStyle='#1b3fae';x.lineWidth=6;x.lineCap='round';
+ x.beginPath();x.moveTo(-8,-14);x.lineTo(-18,-18);x.moveTo(8,-14);x.lineTo(18,-18);x.stroke();
+ x.fillStyle='#e01b2f';x.beginPath();x.arc(0,-26,10,0,7);x.fill();
+ x.fillStyle='#bfe8ff';x.fillRect(-8,-30,16,6);
+ x.restore();
 }
 function loop(t){
  if(!playing)return;
  const dt=Math.min((t-last)/1000,0.05);last=t;
- elapsed+=dt;roadY+=speed*dt;score+=Math.round(60*dt);
+ const curSpeed=speed*(nitro?1.8:1);elapsed+=dt;roadY+=curSpeed*dt;score+=Math.round((nitro?120:60)*dt);
  spawn-=dt;
  if(spawn<=0){
    spawn=Math.max(0.55,1.05-speed/600);
@@ -67,7 +79,7 @@ function loop(t){
  }
  if(elapsed>6){elapsed=0;if(speed<460)speed+=35;}
  bikeX+=steer*330*dt; bikeX=Math.max(52,Math.min(268,bikeX)); lane=bikeX<111?0:(bikeX<209?1:2);
- const dy=(speed+70)*dt;
+ const dy=(curSpeed+70)*dt;
  for(let i=items.length-1;i>=0;i--){
    const it=items[i];it.y+=dy;
    if(it.y>350&&it.y<432&&it.lane===lane){
@@ -77,13 +89,14 @@ function loop(t){
    if(it.y>490)items.splice(i,1);
  }
  scoreEl.textContent=score;
- speedEl.textContent=(speed/180).toFixed(1);
+ speedEl.textContent=(curSpeed/180).toFixed(1);
  draw();
  requestAnimationFrame(loop);
 }
 function gameOver(){
  playing=false;
- msgEl.textContent='💥 Crash! Score: '+score+' 🪙 '+coins+' — Tap RESTART!';
+ if(score>best){best=score;localStorage.setItem('bikeBest',best);bestEl.textContent=best;}
+ msgEl.textContent='💥 Crash! Score: '+score+' 🪙 '+coins+' 🏆 Best: '+best;
  startBtn.textContent='🔄 RESTART';
  draw();
 }
@@ -101,6 +114,10 @@ function hold(id,dir){const el=document.getElementById(id);
  el.addEventListener('touchstart',on,{passive:false});el.addEventListener('touchend',off);el.addEventListener('touchcancel',off);
  el.addEventListener('mousedown',on);el.addEventListener('mouseup',off);el.addEventListener('mouseleave',off);}
 hold('left',-1);hold('right',1);
+(function(){const el=document.getElementById('nitro');
+ const on=e=>{e.preventDefault();nitro=true;};const off=()=>nitro=false;
+ el.addEventListener('touchstart',on,{passive:false});el.addEventListener('touchend',off);
+ el.addEventListener('mousedown',on);el.addEventListener('mouseup',off);el.addEventListener('mouseleave',off);})();
 document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft')steer=-1;
  if(e.key==='ArrowRight')steer=1;
@@ -117,5 +134,5 @@ c.addEventListener('touchmove',e=>{
  e.preventDefault();
 },{passive:false});
 c.addEventListener('touchend',()=>{tx=null;},{passive:true});
-draw();
+bestEl.textContent=best;draw();
 </script></body></html>
