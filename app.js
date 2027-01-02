@@ -168,7 +168,7 @@ async function unlock() {
     usedCode = data.code;
     wheelEl.classList.remove('locked');
     document.getElementById('lockIcon').textContent = '👑';
-    statusEl.textContent = `🎆 Good luck, ${playerName}! Your New Year wheel is unlocked — press SPIN NOW.`;
+    statusEl.textContent = `🍀 Good luck, ${playerName}! Your Daily Spin wheel is unlocked — press SPIN NOW.`;
     spinBtn.disabled = false;
     unlockBtn.textContent = 'SPIN UNLOCKED ✓';
     nameInput.disabled = true;
@@ -202,9 +202,9 @@ function spin() {
   window.setTimeout(() => {
     spinning = false;
     spinBtn.textContent = 'SPIN USED';
-    statusEl.textContent = `🎆🎁 Happy New Year, ${playerName}! You won: ${wonPrize}`;
+    statusEl.textContent = `🎡🎁 Congratulations, ${playerName}! You won: ${wonPrize}`;
     resultText.innerHTML =
-      `🎆 Happy New Year, <strong>${escapeXml(playerName)}</strong>! You won<br><strong style="font-size:1.35rem;color:#f6e27a">${escapeXml(wonPrize)}</strong>` +
+      `🎡 Congratulations, <strong>${escapeXml(playerName)}</strong>! You won<br><strong style="font-size:1.35rem;color:#f6e27a">${escapeXml(wonPrize)}</strong>` +
       `<br><br>Your code: <strong>${escapeXml(usedCode)}</strong><br><br>📸 <strong>Take a screenshot of this winning screen</strong> and send it to our <strong>Lucy Lynn Official</strong> page on Messenger to claim your reward. 🎁`;
     modal.hidden = false;
     if (window.llSpinSound) window.llSpinSound.winChime();
@@ -223,7 +223,7 @@ document.getElementById('closeModal').addEventListener('click', () => {
 });
 
 
-/* ---------------- New Year music: "Auld Lang Syne" ----------------
+/* ---------------- Daily Spin music ----------------
  * Public-domain melody arranged for WebAudio — no audio files.
  * Bright music-box melody over warm chord pads, soft bass, gentle
  * arpeggios and sleigh-bell shaker, with a touch of generated reverb.
@@ -240,7 +240,7 @@ document.getElementById('closeModal').addEventListener('click', () => {
     return;
   }
 
-  // Chorus of "Auld Lang Syne" (New Year tune): [note, beats], bright C5-G5 register.
+  // Cheerful daily spin tune: [note, beats], bright C5-G5 register.
   const NOTE = { G: 392.0, C: 523.25, D: 587.33, E: 659.25, F: 698.46, A: 880.0 };
   const MELODY = [
     ['G',1],['C',1.5],['C',0.5],['C',1],['E',1],['D',1.5],['C',0.5],['D',1],['E',1],
@@ -291,7 +291,7 @@ document.getElementById('closeModal').addEventListener('click', () => {
     toggleBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
     toggleBtn.setAttribute(
       'aria-label',
-      muted ? 'Turn New Year music on' : 'Turn New Year music off'
+      muted ? 'Turn music on' : 'Turn music off'
     );
   }
 
